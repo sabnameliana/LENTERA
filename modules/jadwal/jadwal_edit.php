@@ -1,104 +1,162 @@
 <?php
+session_start();
 include "../../config/koneksi.php";
 
-$id = $_GET['id'];
-$query = mysqli_query($conn, "SELECT * FROM t_jadwal WHERE id_jadwal = '$id'");
-$d = mysqli_fetch_array($query);
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
+    header("Location: ../../login.php?pesan=belum_login");
+    exit();
+}
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$query = mysqli_query($conn, "SELECT * FROM t_jadwal WHERE id_jadwal = $id");
+$d = $query ? mysqli_fetch_assoc($query) : null;
+
+if (!$d) {
+    header("Location: jadwal.php");
+    exit();
+}
 ?>
+<!DOCTYPE html>
+<html lang="id">
 
 <head>
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Jadwal Latihan - Sanggar Lentera</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f4;
+            color: #1c1917;
+        }
+
+        .form-card {
+            max-width: 740px;
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            border-color: #d6d3d1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8B5A2B;
+            box-shadow: 0 0 0 0.2rem rgba(139, 90, 43, 0.14);
+        }
+
+        .btn-modern {
+            border-radius: 999px;
+            font-weight: 500;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 
-<div class="modal-overlay">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h3>Edit Jadwal Latihan</h3>
-            <p>Perbarui waktu dan instruktur latihan di bawah ini</p>
-        </div>
-        
-        <form action="jadwal_update.php" method="POST">
-            <input type="hidden" name="id_jadwal" value="<?php echo $d['id_jadwal']; ?>">
+<body class="py-4 px-3">
 
-            <h4 class="section-title">Waktu Latihan</h4>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Hari Latihan</label>
-                    <select name="hari" required>
-                        <option value="Senin" <?php if($d['hari'] == 'Senin') echo 'selected'; ?>>Senin</option>
-                        <option value="Selasa" <?php if($d['hari'] == 'Selasa') echo 'selected'; ?>>Selasa</option>
-                        <option value="Rabu" <?php if($d['hari'] == 'Rabu') echo 'selected'; ?>>Rabu</option>
-                        <option value="Kamis" <?php if($d['hari'] == 'Kamis') echo 'selected'; ?>>Kamis</option>
-                        <option value="Jumat" <?php if($d['hari'] == 'Jumat') echo 'selected'; ?>>Jumat</option>
-                        <option value="Sabtu" <?php if($d['hari'] == 'Sabtu') echo 'selected'; ?>>Sabtu</option>
-                        <option value="Minggu" <?php if($d['hari'] == 'Minggu') echo 'selected'; ?>>Minggu</option>
+    <div class="form-card mx-auto p-4">
+        <div class="border-bottom pb-3 mb-4">
+            <h3 class="h5 fw-bold mb-1">Edit Jadwal Latihan</h3>
+            <p class="text-muted small mb-0">Perbarui waktu dan instruktur latihan di bawah ini.</p>
+        </div>
+
+        <form action="jadwal_aksi.php" method="POST">
+            <input type="hidden" name="aksi" value="update">
+            <input type="hidden" name="id_jadwal" value="<?php echo (int) $d['id_jadwal']; ?>">
+
+            <h4 class="h6 fw-semibold text-secondary mb-3">Waktu Latihan</h4>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small">Hari Latihan</label>
+                    <select name="hari" class="form-select form-select-sm" required>
+                        <?php
+                        $daftar_hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+                        foreach ($daftar_hari as $h) {
+                            $sel = ($d['hari'] == $h) ? "selected" : "";
+                            echo "<option value='$h' $sel>$h</option>";
+                        }
+                        ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Jam Mulai</label>
-                    <input type="time" name="jam" value="<?php echo $d['jam']; ?>" required>
+                <div class="col-md-6">
+                    <label class="form-label small">Jam Mulai</label>
+                    <input type="time" name="jam" class="form-control form-control-sm" value="<?php echo htmlspecialchars($d['jam']); ?>" required>
                 </div>
             </div>
-            
-            <h4 class="section-title">Detail Kelas & Pelatih</h4>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Pilih Kelas</label>
-                    <select name="id_kelas" id="id_kelas" onchange="isiTingkat()" required>
+
+            <h4 class="h6 fw-semibold text-secondary mb-3">Detail Kelas &amp; Pelatih</h4>
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <label class="form-label small">Pilih Kelas</label>
+                    <select name="id_kelas" id="id_kelas" class="form-select form-select-sm" onchange="isiTingkatJadwal()" required>
                         <?php
                         $kelas = mysqli_query($conn, "SELECT * FROM t_kelas");
-                        while($k = mysqli_fetch_assoc($kelas)) {
+                        while ($k = mysqli_fetch_assoc($kelas)) {
                             $selected = ($k['id_kelas'] == $d['id_kelas']) ? "selected" : "";
-                            echo "<option value='$k[id_kelas]' $selected>$k[nama_kelas]</option>";
+                            echo "<option value='" . (int) $k['id_kelas'] . "' $selected>" . htmlspecialchars($k['nama_kelas']) . "</option>";
                         }
                         ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Tingkat</label>
-                    <input type="text" id="tingkat" readonly style="background: #f4f4f4;">
+                <div class="col-md-5">
+                    <label class="form-label small">Tingkat</label>
+                    <input type="text" id="tingkat" class="form-control form-control-sm bg-light" readonly>
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Instruktur / Pelatih</label>
-                    <select name="id_pelatih" required>
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <label class="form-label small">Instruktur / Pelatih</label>
+                    <select name="id_pelatih" class="form-select form-select-sm" required>
                         <?php
                         $pelatih = mysqli_query($conn, "SELECT * FROM t_pelatih");
-                        while($p = mysqli_fetch_assoc($pelatih)) {
+                        while ($p = mysqli_fetch_assoc($pelatih)) {
                             $selected = ($p['id_pelatih'] == $d['id_pelatih']) ? "selected" : "";
-                            echo "<option value='$p[id_pelatih]' $selected>$p[nama_pelatih]</option>";
+                            echo "<option value='" . (int) $p['id_pelatih'] . "' $selected>" . htmlspecialchars($p['nama_pelatih']) . "</option>";
                         }
                         ?>
                     </select>
                 </div>
             </div>
 
-            <div class="modal-footer">
-                <button type="submit" name="update" class="btn-simpan">SIMPAN PERUBAHAN</button>
-                <a href="jadwal.php" class="btn-batal">BATAL</a>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <a href="jadwal.php" class="btn btn-sm btn-secondary btn-modern px-4 py-2">Batal</a>
+                <button type="submit" class="btn btn-sm btn-success btn-modern px-4 py-2">Simpan Perubahan</button>
             </div>
         </form>
     </div>
-</div>
 
-<script>
-window.onload = function() { isiTingkatJadwal(); };
+    <script>
+        window.onload = function () {
+            isiTingkatJadwal();
+        };
 
-function isiTingkatJadwal() {
-    var id_kelas = document.getElementById("id_kelas").value;
-    var tingkatInput = document.getElementById("tingkat");
-    if (id_kelas == "") return;
+        function isiTingkatJadwal() {
+            var id_kelas = document.getElementById("id_kelas").value;
+            var tingkatInput = document.getElementById("tingkat");
+            if (id_kelas === "") return;
 
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", "get_tingkat.php?id_kelas=" + id_kelas, true);
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState == 4 && xhr.status == 200) {
-            tingkatInput.value = xhr.responseText.trim();
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", "get_tingkat.php?id_kelas=" + encodeURIComponent(id_kelas), true);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    tingkatInput.value = xhr.responseText.trim();
+                }
+            };
+            xhr.send();
         }
-    };
-    xhr.send();
-}
-</script>
+    </script>
+</body>
+
+</html>

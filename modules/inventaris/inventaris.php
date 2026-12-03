@@ -3,149 +3,309 @@ session_start();
 require_once "../../config/koneksi.php";
 require_once "../../config/fungsi.php";
 
-/** @var mysqli $conn */ 
+/** @var mysqli $conn */
 
-$base_url = "http://localhost/LENTERA/";
+$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
+$base_url = $protocol . $_SERVER['HTTP_HOST'] . str_replace('/modules/inventaris', '', rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\')) . '/';
 
 if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
-    header("location:../../login.php?pesan=belum_login");
+    header("Location: ../../login.php?pesan=belum_login");
     exit();
 }
 
 $where = "WHERE 1=1";
-if (isset($_GET['cari']) && $_GET['cari'] != "") {
-    $cari = mysqli_real_escape_string($conn, $_GET['cari']);
+$cari_val = "";
+if (isset($_GET['cari']) && trim($_GET['cari']) != "") {
+    $cari_val = trim($_GET['cari']);
+    $cari = mysqli_real_escape_string($conn, $cari_val);
     $where .= " AND (nama_aset LIKE '%$cari%' OR kategori LIKE '%$cari%')";
 }
-?> 
-
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventaris Aset - Sanggar Lentera</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f4;
+            color: #1c1917;
+        }
+
+        .sidebar {
+            width: 244px;
+            min-height: 100vh;
+            background: #ffffff;
+            border-right: 1px solid #e7e5e4;
+        }
+
+        .sidebar .nav-link {
+            color: #57534e;
+            font-size: 0.9rem;
+            padding: 9px 13px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.18s ease;
+        }
+
+        .sidebar .nav-link:hover {
+            background: #f5f5f4;
+            color: #1c1917;
+        }
+
+        .sidebar .nav-link.active {
+            background: #8B5A2B;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link.sub {
+            padding-left: 36px;
+            font-size: 0.86rem;
+        }
+
+        .box {
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 16px;
+            padding: 18px 20px;
+        }
+
+        .btn-modern {
+            border-radius: 12px;
+            font-weight: 500;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-pill-modern {
+            border-radius: 999px;
+            font-weight: 500;
+            padding-left: 16px;
+            padding-right: 16px;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-pill-modern:hover {
+            transform: translateY(-1px);
+        }
+
+        .form-control {
+            border-radius: 12px;
+            border-color: #d6d3d1;
+        }
+
+        .form-control:focus {
+            border-color: #8B5A2B;
+            box-shadow: 0 0 0 0.2rem rgba(139, 90, 43, 0.14);
+        }
+
+        .table thead th {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #57534e;
+            background-color: #fafaf9;
+        }
+
+        .table tbody td {
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="dashboard-container">
-        <aside class="sidebar">
-            <div class="brand">
-                <img src="../../assets/img/tari_logo.png" alt="Logo">
-                <h3>Sanggar Tari</h3>
+    <div class="d-flex min-vh-100">
+        <!-- Sidebar Desktop -->
+        <aside class="sidebar d-none d-lg-flex flex-column p-3 flex-shrink-0">
+            <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
+                <img src="../../assets/img/tari_logo.png" alt="Logo" width="36" height="36" style="object-fit: contain;">
+                <span class="fw-bold fs-6">Sanggar Tari</span>
             </div>
-            <nav class="nav-menu">
-                <a href="<?php echo $base_url; ?>dashboard_admin.php" class="nav-item">
-                    <i class="fa-solid fa-house"></i> Dashboard
+
+            <nav class="nav flex-column gap-1">
+                <a href="<?php echo $base_url; ?>dashboard_admin.php" class="nav-link">
+                    <i class="fa-solid fa-house fa-fw"></i> Dashboard
                 </a>
 
-                <div class="nav-item">
-                    <i class="fa-solid fa-database"></i> Master Data
-                    <i class="fa-solid fa-chevron-down" style="margin-left: auto; font-size: 0.7rem;"></i>
+                <div class="nav-link text-muted" style="cursor: default;">
+                    <i class="fa-solid fa-database fa-fw"></i> Master Data
+                    <i class="fa-solid fa-chevron-down ms-auto" style="font-size: 0.7rem;"></i>
                 </div>
 
-                <a href="<?php echo $base_url; ?>modules/siswa/siswa.php" class="nav-item sub">
-                    <i class="fa-solid fa-user-group"></i> Siswa
+                <a href="<?php echo $base_url; ?>modules/siswa/siswa.php" class="nav-link sub">
+                    <i class="fa-solid fa-user-group fa-fw"></i> Siswa
                 </a>
 
-                <a href="<?php echo $base_url; ?>modules/jadwal/jadwal.php" class="nav-item sub">
-                    <i class="fa-solid fa-calendar-days"></i> Jadwal
+                <a href="<?php echo $base_url; ?>modules/jadwal/jadwal.php" class="nav-link sub">
+                    <i class="fa-solid fa-calendar-days fa-fw"></i> Jadwal
                 </a>
 
-                <a href="<?php echo $base_url; ?>modules/inventaris/inventaris.php" class="nav-item active">
-                    <i class="fa-solid fa-box"></i> Inventaris
+                <a href="<?php echo $base_url; ?>modules/inventaris/inventaris.php" class="nav-link active">
+                    <i class="fa-solid fa-box fa-fw"></i> Inventaris
                 </a>
 
-                <a href="<?php echo $base_url; ?>modules/sewa/sewa.php" class="nav-item">
-                    <i class="fa-solid fa-cart-shopping"></i> Sewa
+                <a href="<?php echo $base_url; ?>modules/sewa/sewa.php" class="nav-link">
+                    <i class="fa-solid fa-cart-shopping fa-fw"></i> Sewa
                 </a>
 
-                <a href="<?php echo $base_url; ?>modules/keuangan/keuangan.php" class="nav-item">
-                    <i class="fa-solid fa-money-bill"></i> Keuangan
+                <a href="<?php echo $base_url; ?>modules/keuangan/keuangan.php" class="nav-link">
+                    <i class="fa-solid fa-money-bill fa-fw"></i> Keuangan
                 </a>
 
-                <a href="<?php echo $base_url; ?>modules/laporan/laporan.php" class="nav-item">
-                    <i class="fa-solid fa-file-lines"></i> Laporan
+                <a href="<?php echo $base_url; ?>modules/laporan/laporan.php" class="nav-link">
+                    <i class="fa-solid fa-file-lines fa-fw"></i> Laporan
                 </a>
             </nav>
+
+            <div class="mt-auto pt-3 border-top">
+                <a href="<?php echo $base_url; ?>index.php" class="nav-link text-secondary">
+                    <i class="fa-solid fa-globe fa-fw"></i> Lihat Web Publik
+                </a>
+            </div>
         </aside>
 
-        <main class="main-content">
-            <div class="top-bar">
-                <span>Halo, <strong><?php echo $_SESSION['nama_admin']; ?> !</strong></span>
-                <a href="../../logout.php" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        <!-- Sidebar Mobile -->
+        <div class="offcanvas offcanvas-start rounded-end-4" tabindex="-1" id="menuMobile" style="width: 244px;">
+            <div class="offcanvas-header border-bottom">
+                <span class="fw-bold">Sanggar Tari</span>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
             </div>
+            <div class="offcanvas-body d-flex flex-column p-3 sidebar border-0">
+                <nav class="nav flex-column gap-1">
+                    <a href="<?php echo $base_url; ?>dashboard_admin.php" class="nav-link">
+                        <i class="fa-solid fa-house fa-fw"></i> Dashboard
+                    </a>
+                    <div class="nav-link text-muted">
+                        <i class="fa-solid fa-database fa-fw"></i> Master Data
+                    </div>
+                    <a href="<?php echo $base_url; ?>modules/siswa/siswa.php" class="nav-link sub">
+                        <i class="fa-solid fa-user-group fa-fw"></i> Siswa
+                    </a>
+                    <a href="<?php echo $base_url; ?>modules/jadwal/jadwal.php" class="nav-link sub">
+                        <i class="fa-solid fa-calendar-days fa-fw"></i> Jadwal
+                    </a>
+                    <a href="<?php echo $base_url; ?>modules/inventaris/inventaris.php" class="nav-link active">
+                        <i class="fa-solid fa-box fa-fw"></i> Inventaris
+                    </a>
+                    <a href="<?php echo $base_url; ?>modules/sewa/sewa.php" class="nav-link">
+                        <i class="fa-solid fa-cart-shopping fa-fw"></i> Sewa
+                    </a>
+                    <a href="<?php echo $base_url; ?>modules/keuangan/keuangan.php" class="nav-link">
+                        <i class="fa-solid fa-money-bill fa-fw"></i> Keuangan
+                    </a>
+                    <a href="<?php echo $base_url; ?>modules/laporan/laporan.php" class="nav-link">
+                        <i class="fa-solid fa-file-lines fa-fw"></i> Laporan
+                    </a>
+                </nav>
+                <div class="mt-auto pt-3 border-top">
+                    <a href="<?php echo $base_url; ?>index.php" class="nav-link text-secondary">
+                        <i class="fa-solid fa-globe fa-fw"></i> Lihat Web Publik
+                    </a>
+                </div>
+            </div>
+        </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="font-weight: 600;">Daftar Inventaris Sanggar</h2>
-                <a href="inventaris_tambah.php" style="background-color: #437677; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-plus"></i> Tambah Aset Baru
+        <!-- Konten Utama -->
+        <main class="flex-grow-1 p-3 p-md-4">
+            <div class="box py-2 px-3 mb-4 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm btn-light border btn-modern d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuMobile">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <span>Halo, <strong><?php echo htmlspecialchars($_SESSION['nama_admin'] ?? 'Admin'); ?> !</strong></span>
+                </div>
+                <a href="../../logout.php" class="btn btn-sm btn-outline-danger btn-modern" onclick="return confirm('Yakin ingin logout?')">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
                 </a>
             </div>
 
-            <form method="GET" action="" style="margin-bottom: 20px; display: flex; gap: 10px;">
-                <input type="text" name="cari" placeholder="Cari nama aset atau kategori..." 
-                       value="<?php echo isset($_GET['cari']) ? htmlspecialchars($_GET['cari']) : ''; ?>" 
-                       style="padding: 10px 15px; width: 300px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 14px;">
-                
-                <button type="submit" style="background-color: #437677; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Poppins', sans-serif; display: inline-flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-magnifying-glass"></i> CARI
-                </button>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0">Daftar Inventaris Sanggar</h2>
+                <a href="inventaris_tambah.php" class="btn btn-sm btn-success btn-pill-modern py-2">
+                    <i class="fa-solid fa-plus me-1"></i> Tambah Aset Baru
+                </a>
+            </div>
 
-                <?php if (isset($_GET['cari']) && $_GET['cari'] != ""): ?>
-                    <a href="inventaris.php" style="background-color: #666; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: bold; display: inline-flex; align-items: center;">
-                        RESET
-                    </a>
-                <?php endif; ?>
-            </form>
+            <div class="box mb-3">
+                <form method="GET" action="" class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <input type="text" name="cari" class="form-control form-control-sm" placeholder="Cari nama aset atau kategori..."
+                            value="<?php echo htmlspecialchars($cari_val); ?>">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-sm btn-dark btn-modern px-3 py-1">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i> CARI
+                        </button>
+                    </div>
+                    <?php if ($cari_val != ""): ?>
+                        <div class="col-auto">
+                            <a href="inventaris.php" class="btn btn-sm btn-secondary btn-modern px-3 py-1">RESET</a>
+                        </div>
+                    <?php endif; ?>
+                </form>
+            </div>
 
-            <div class="data-box" style="background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-                <table class="table-custom" style="width: 100%; border-collapse: collapse;">
-                    <thead>
-                        <tr style="background-color: #E0E0E0; text-align: left;">
-                            <th style="padding: 15px;">ID</th>
-                            <th>Nama Aset</th>
-                            <th>Kategori</th>
-                            <th>Stok</th>
-                            <th>Harga Sewa</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        // 3. Query Menggunakan Variabel $where untuk Filter
-                        $query = mysqli_query($conn, "SELECT * FROM t_aset $where ORDER BY id_aset ASC");
+            <div class="box">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Aset</th>
+                                <th>Kategori</th>
+                                <th>Stok</th>
+                                <th>Harga Sewa</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php
+                            $query = mysqli_query($conn, "SELECT * FROM t_aset $where ORDER BY id_aset ASC");
 
-                        if (mysqli_num_rows($query) > 0) {
-                            while ($row = mysqli_fetch_assoc($query)) {
+                            if ($query && mysqli_num_rows($query) > 0) {
+                                while ($row = mysqli_fetch_assoc($query)) {
                             ?>
-                                <tr style="border-bottom: 1px solid #EEE;">
-                                    <td style="padding: 15px;"><?php echo str_pad($row['id_aset'], 3, '0', STR_PAD_LEFT); ?></td>
-                                    <td><strong><?php echo $row['nama_aset']; ?></strong></td>
-                                    <td><?php echo $row['kategori']; ?></td>
-                                    <td><?php echo $row['stok']; ?> unit</td>
-                                    <td>Rp <?php echo number_format($row['harga_sewa'], 0, ',', '.'); ?></td>
-                                    <td>
-                                        <a href="inventaris_edit.php?id=<?php echo $row['id_aset']; ?>" style="color: #333; margin-right: 12px; font-size: 18px;"><i class="fa-regular fa-pen-to-square"></i></a>
-                                        <a href="inventaris_hapus.php?id=<?php echo $row['id_aset']; ?>" style="color: #333; font-size: 18px;" onclick="return confirm('Yakin hapus aset ini?')"><i class="fa-regular fa-trash-can"></i></a>
-                                    </td>
-                                </tr>
-                            <?php 
-                            } 
-                        } else {
-                            echo "<tr><td colspan='6' style='text-align: center; padding: 20px; color: #666;'>Data aset tidak ditemukan.</td></tr>";
-                        }
-                        ?>
-                    </tbody>
-                </table>
+                                    <tr>
+                                        <td><?php echo str_pad($row['id_aset'], 3, '0', STR_PAD_LEFT); ?></td>
+                                        <td><strong><?php echo htmlspecialchars($row['nama_aset']); ?></strong></td>
+                                        <td><?php echo htmlspecialchars($row['kategori']); ?></td>
+                                        <td><?php echo (int) $row['stok']; ?> unit</td>
+                                        <td>Rp <?php echo number_format((int) $row['harga_sewa'], 0, ',', '.'); ?></td>
+                                        <td class="text-center text-nowrap">
+                                            <a href="inventaris_edit.php?id=<?php echo (int) $row['id_aset']; ?>" class="btn btn-sm btn-warning text-dark btn-modern me-1" title="Edit">
+                                                <i class="fa-regular fa-pen-to-square"></i>
+                                            </a>
+                                            <a href="inventaris_aksi.php?aksi=hapus&id=<?php echo (int) $row['id_aset']; ?>" class="btn btn-sm btn-danger btn-modern" title="Hapus" onclick="return confirm('Yakin hapus aset ini?')">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                            <?php
+                                }
+                            } else {
+                                echo "<tr><td colspan='6' class='text-center text-muted py-4'>Data aset tidak ditemukan.</td></tr>";
+                            }
+                            ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </main>
     </div>
 
+    <script src="../../assets/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

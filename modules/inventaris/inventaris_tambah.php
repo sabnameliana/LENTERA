@@ -1,29 +1,80 @@
 <?php
+session_start();
 include "../../config/koneksi.php";
 include "../../config/fungsi.php";
+
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
+    header("Location: ../../login.php?pesan=belum_login");
+    exit();
+}
 ?>
+<!DOCTYPE html>
+<html lang="id">
 
 <head>
-    <link rel="stylesheet" href="../../assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Aset Baru - Sanggar Lentera</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f4;
+            color: #1c1917;
+        }
+
+        .form-card {
+            max-width: 720px;
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            border-color: #d6d3d1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8B5A2B;
+            box-shadow: 0 0 0 0.2rem rgba(139, 90, 43, 0.14);
+        }
+
+        .btn-modern {
+            border-radius: 999px;
+            font-weight: 500;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 
-<div class="modal-overlay">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h3>Tambah Aset Baru</h3>
-            <p>Silahkan isi formulir di bawah ini untuk menambah inventaris sanggar</p>
+<body class="py-4 px-3">
+
+    <div class="form-card mx-auto p-4">
+        <div class="border-bottom pb-3 mb-4">
+            <h3 class="h5 fw-bold mb-1">Tambah Aset Baru</h3>
+            <p class="text-muted small mb-0">Silakan isi formulir di bawah ini untuk menambah inventaris sanggar.</p>
         </div>
 
-        <form action="inventaris_proses.php" method="POST">
-            <h4 class="section-title">Informasi Barang</h4>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Nama Aset</label>
-                    <input type="text" name="nama_aset" placeholder="Masukkan nama aset baru" required>
+        <form action="inventaris_aksi.php" method="POST">
+            <input type="hidden" name="aksi" value="simpan">
+
+            <h4 class="h6 fw-semibold text-secondary mb-3">Informasi Barang</h4>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small">Nama Aset</label>
+                    <input type="text" name="nama_aset" class="form-control form-control-sm" placeholder="Masukkan nama aset baru" required>
                 </div>
-                <div class="form-group">
-                    <label>Kategori</label>
-                    <select name="kategori" required>
+                <div class="col-md-6">
+                    <label class="form-label small">Kategori</label>
+                    <select name="kategori" class="form-select form-select-sm" required>
                         <option value="">-- Pilih Kategori --</option>
                         <option value="Paket">Paket</option>
                         <option value="Satuan">Satuan</option>
@@ -31,21 +82,24 @@ include "../../config/fungsi.php";
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Jumlah Stok</label>
-                    <input type="number" name="stok" placeholder="Masukkan jumlah stok" required>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small">Jumlah Stok</label>
+                    <input type="number" name="stok" class="form-control form-control-sm" placeholder="Masukkan jumlah stok" required>
                 </div>
-                <div class="form-group">
-                    <label>Harga Sewa ( Rp )</label>
-                    <input type="number" name="harga_sewa" placeholder="Contoh: 150000" required>
+                <div class="col-md-6">
+                    <label class="form-label small">Harga Sewa (Rp)</label>
+                    <input type="number" name="harga_sewa" class="form-control form-control-sm" placeholder="Contoh: 150000" required>
                 </div>
             </div>
 
-            <div class="modal-footer">
-                <button type="submit" name="simpan" class="btn-simpan">SIMPAN ASET</button>
-                <a href="inventaris.php" class="btn-batal">BATAL</a>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <a href="inventaris.php" class="btn btn-sm btn-secondary btn-modern px-4 py-2">BATAL</a>
+                <button type="submit" class="btn btn-sm btn-success btn-modern px-4 py-2">SIMPAN ASET</button>
             </div>
         </form>
     </div>
-</div>
+
+</body>
+
+</html>
