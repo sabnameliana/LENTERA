@@ -131,14 +131,18 @@ if (!$d) {
             </div>
 
             <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                <a href="jadwal.php" class="btn btn-sm btn-secondary btn-modern px-4 py-2">Batal</a>
+                <?php
+                $role_edit = $_SESSION['role'] ?? 'admin';
+                $link_batal_edit = ($role_edit == 'guru') ? "../../index_guru.php" : "jadwal.php";
+                ?>
+                <a href="<?php echo $link_batal_edit; ?>" class="btn btn-sm btn-secondary btn-modern px-4 py-2">Batal</a>
                 <button type="submit" class="btn btn-sm btn-success btn-modern px-4 py-2">Simpan Perubahan</button>
             </div>
         </form>
     </div>
 
     <script>
-        window.onload = function () {
+        window.onload = function() {
             isiTingkatJadwal();
         };
 
@@ -149,7 +153,7 @@ if (!$d) {
 
             var xhr = new XMLHttpRequest();
             xhr.open("GET", "get_tingkat.php?id_kelas=" + encodeURIComponent(id_kelas), true);
-            xhr.onreadystatechange = function () {
+            xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4 && xhr.status === 200) {
                     tingkatInput.value = xhr.responseText.trim();
                 }

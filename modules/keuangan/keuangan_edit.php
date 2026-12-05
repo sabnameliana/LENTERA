@@ -2,9 +2,23 @@
 session_start();
 include "../../config/koneksi.php";
 
-$id = $_GET['id'];
-$query_bayar = mysqli_query($conn, "SELECT * FROM t_pembayaran_siswa WHERE id_bayar = '$id'");
-$data = mysqli_fetch_assoc($query_bayar);
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
+    header("Location: ../../login.php?pesan=belum_login");
+    exit();
+}
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+$query_bayar = mysqli_query($conn, "SELECT t_pembayaran_siswa.*, t_siswa.nama_siswa 
+                                    FROM t_pembayaran_siswa 
+                                    JOIN t_siswa ON t_pembayaran_siswa.id_siswa = t_siswa.id_siswa 
+                                    WHERE t_pembayaran_siswa.id_bayar = $id");
+$data = $query_bayar ? mysqli_fetch_assoc($query_bayar) : null;
+
+if (!$data) {
+    header("Location: keuangan.php");
+    exit();
+}
 
 $siswa_result = mysqli_query($conn, "SELECT * FROM t_siswa");
 $list_siswa = [];
@@ -12,65 +26,110 @@ while($row = mysqli_fetch_assoc($siswa_result)) {
     $list_siswa[] = $row;
 }
 ?>
+<!DOCTYPE html>
+<html lang="id">
 
 <head>
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Pembayaran Siswa #<?php echo str_pad($id, 3, '0', STR_PAD_LEFT); ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f4;
+            color: #1c1917;
+        }
+
+        .form-card {
+            max-width: 720px;
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            border-color: #d6d3d1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8B5A2B;
+            box-shadow: 0 0 0 0.2rem rgba(139, 90, 43, 0.14);
+        }
+
+        .btn-modern {
+            border-radius: 999px;
+            font-weight: 500;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 
-<div class="modal-overlay">
-    <div class="modal-box" style="max-width: 850px;">
-        <div class="modal-header">
-            <h3>Edit Pembayaran Siswa #<?php echo str_pad($id, 3, '0', STR_PAD_LEFT); ?></h3>
+<body class="py-4 px-3">
+
+    <div class="form-card mx-auto p-4">
+        <div class="border-bottom pb-3 mb-4">
+            <h3 class="h5 fw-bold mb-1">Edit Pembayaran Siswa #<?php echo str_pad($id, 3, '0', STR_PAD_LEFT); ?></h3>
+            <p class="text-muted small mb-0">Perbarui informasi pembayaran iuran di bawah ini.</p>
         </div>
 
-        <form action="keuangan_update.php" method="POST">
+        <form action="keuangan_aksi.php" method="POST">
+            <input type="hidden" name="aksi" value="update">
             <input type="hidden" name="id_bayar" value="<?php echo $id; ?>">
             
-            <h4 class="section-title">Informasi Pembayaran</h4>
+            <h4 class="h6 fw-semibold text-secondary mb-3">Informasi Pembayaran</h4>
             
-            <div class="form-row">
-                <div class="form-group">
-                    <label>ID Siswa</label>
-                    <select name="id_siswa" required style="width: 100%; border: 1px solid #ccc; border-radius: 10px; padding: 12px;">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small">Nama Siswa</label>
+                    <select name="id_siswa" class="form-select form-select-sm" required>
                         <?php foreach($list_siswa as $s) { ?>
-                            <option value="<?php echo $s['id_siswa']; ?>" <?php echo ($s['id_siswa'] == $data['id_siswa']) ? 'selected' : ''; ?>>
-                                <?php echo $s['id_siswa']; ?> - <?php echo $s['nama_siswa']; ?>
+                            <option value="<?php echo (int) $s['id_siswa']; ?>" <?php echo ($s['id_siswa'] == $data['id_siswa']) ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($s['nama_siswa']); ?>
                             </option>
                         <?php } ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Tanggal Bayar</label>
-                    <input type="date" name="tgl_bayar" value="<?php echo $data['tgl_bayar']; ?>" required style="border-radius: 10px; padding: 12px;">
+                <div class="col-md-6">
+                    <label class="form-label small">Tanggal Bayar</label>
+                    <input type="date" name="tgl_bayar" class="form-control form-control-sm" value="<?php echo htmlspecialchars($data['tgl_bayar']); ?>" required>
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Bulan</label>
-                    <input type="text" name="bulan" value="<?php echo $data['bulan']; ?>" required style="border-radius: 10px; padding: 12px;">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small">Bulan</label>
+                    <input type="text" name="bulan" class="form-control form-control-sm" value="<?php echo htmlspecialchars($data['bulan']); ?>" required>
                 </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="status" required style="width: 100%; border: 1px solid #ccc; border-radius: 10px; padding: 12px;">
+                <div class="col-md-6">
+                    <label class="form-label small">Status</label>
+                    <select name="status" class="form-select form-select-sm" required>
                         <option value="Lunas" <?php echo ($data['status'] == 'Lunas') ? 'selected' : ''; ?>>Lunas</option>
                         <option value="Belum Lunas" <?php echo ($data['status'] == 'Belum Lunas') ? 'selected' : ''; ?>>Belum Lunas</option>
                     </select>
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Total Pembayaran</label>
-                    <input type="number" name="jumlah" value="<?php echo $data['jumlah']; ?>" required style="border-radius: 10px; padding: 12px;">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small">Total Pembayaran</label>
+                    <input type="number" name="jumlah" class="form-control form-control-sm" value="<?php echo (int) $data['jumlah']; ?>" required>
                 </div>
-                <div class="form-group"></div> </div>
+            </div>
 
-            <div class="modal-footer" style="margin-top: 25px; display: flex; justify-content: flex-end; gap: 15px;">
-                <button type="submit" name="update" class="btn-simpan" style="background-color: #C3E9C1; color: black; border: none; padding: 12px 40px; border-radius: 10px; font-weight: bold; cursor: pointer;">SIMPAN</button>
-                <a href="keuangan.php" class="btn-batal" style="background-color: #E0E0E0; color: black; text-decoration: none; padding: 12px 40px; border-radius: 10px; font-weight: bold;">BATAL</a>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <a href="keuangan.php" class="btn btn-sm btn-secondary btn-modern px-4 py-2">BATAL</a>
+                <button type="submit" class="btn btn-sm btn-success btn-modern px-4 py-2">SIMPAN</button>
             </div>
         </form>
     </div>
-</div>
+
+</body>

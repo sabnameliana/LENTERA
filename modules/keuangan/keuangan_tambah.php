@@ -2,10 +2,15 @@
 session_start();
 include "../../config/koneksi.php";
 
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
+    header("Location: ../../login.php?pesan=belum_login");
+    exit();
+}
+
 $siswa_result = mysqli_query($conn, "SELECT id_siswa, nama_siswa FROM t_siswa ORDER BY nama_siswa ASC");
 $list_siswa = [];
 while ($row = mysqli_fetch_assoc($siswa_result)) {
-    $list_siswa[] = $row;
+    $list_siswa[] =$row;
 }
 
 $daftar_bulan = [
@@ -13,76 +18,117 @@ $daftar_bulan = [
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
 ];
 ?>
+<!DOCTYPE html>
+<html lang="id">
 
 <head>
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Pembayaran Siswa - Sanggar Lentera</title>
+    <link href="[https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap)" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f4;
+            color: #1c1917;
+        }
+
+        .form-card {
+            max-width: 720px;
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            border-color: #d6d3d1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8B5A2B;
+            box-shadow: 0 0 0 0.2rem rgba(139, 90, 43, 0.14);
+        }
+
+        .btn-modern {
+            border-radius: 999px;
+            font-weight: 500;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 
-<div class="modal-overlay">
-    <div class="modal-box" style="max-width: 600px;">
-        <div class="modal-header">
-            <h3>Tambah Pembayaran Siswa</h3>
-            <p>Silahkan isi formulir di bawah ini untuk menambah catatan pembayaran baru</p>
+<body class="py-4 px-3">
+
+    <div class="form-card mx-auto p-4">
+        <div class="border-bottom pb-3 mb-4">
+            <h3 class="h5 fw-bold mb-1">Tambah Pembayaran Siswa</h3>
+            <p class="text-muted small mb-0">Silakan isi formulir di bawah ini untuk menambah catatan pembayaran baru.</p>
         </div>
 
-        <form action="keuangan_proses.php" method="POST">
-            <h4 class="section-title">Informasi Pembayaran</h4>
-            
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Nama Siswa</label>
-                    <select name="id_siswa" required style="width: 100%; border-radius: 5px; border: 1px solid #ddd; padding: 8px;">
+        <form action="keuangan_aksi.php" method="POST">
+            <input type="hidden" name="aksi" value="simpan">
+
+            <h4 class="h6 fw-semibold text-secondary mb-3">Informasi Pembayaran</h4>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small">Nama Siswa</label>
+                    <select name="id_siswa" class="form-select form-select-sm" required>
                         <option value="">-- Pilih Siswa --</option>
-                        <?php foreach ($list_siswa as $siswa) : ?>
-                            <option value="<?= $siswa['id_siswa']; ?>"><?= $siswa['nama_siswa']; ?></option>
+                        <?php foreach ($list_siswa as$siswa) : ?>
+                            <option value="<?= (int) $siswa['id_siswa']; ?>"><?= htmlspecialchars($siswa['nama_siswa']); ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Jumlah Bayar (Rp)</label>
-                    <input type="number" name="jumlah" placeholder="Contoh: 50000" required style="width: 100%; border-radius: 5px; border: 1px solid #ddd; padding: 8px;">
+                <div class="col-md-6">
+                    <label class="form-label small">Jumlah Bayar (Rp)</label>
+                    <input type="number" name="jumlah" class="form-control form-control-sm" placeholder="Contoh: 50000" required>
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Untuk Bulan</label>
-                    <select name="bulan" required style="width: 100%; border-radius: 5px; border: 1px solid #ddd; padding: 8px;">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small">Untuk Bulan</label>
+                    <select name="bulan" class="form-select form-select-sm" required>
                         <?php 
-                        $bulan_ini = date('n') - 1; // Index bulan saat ini
-                        foreach ($daftar_bulan as $key => $nama_bulan) : 
+                        $bulan_ini = date('n') - 1;
+                        foreach ($daftar_bulan as $key =>$nama_bulan) : 
                         ?>
-                            <option value="<?= $nama_bulan; ?>" <?= ($key == $bulan_ini) ? 'selected' : ''; ?>>
+                            <option value="<?= $nama_bulan; ?>" <?= ($key ==$bulan_ini) ? 'selected' : ''; ?>>
                                 <?= $nama_bulan; ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Tanggal Bayar</label>
-                    <input type="date" name="tgl_bayar" value="<?= date('Y-m-d'); ?>" required style="width: 100%; border-radius: 5px; border: 1px solid #ddd; padding: 8px;">
+                <div class="col-md-6">
+                    <label class="form-label small">Tanggal Bayar</label>
+                    <input type="date" name="tgl_bayar" class="form-control form-control-sm" value="<?= date('Y-m-d'); ?>" required>
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group" style="width: 50%;">
-                    <label>Status</label>
-                    <select name="status" required style="width: 100%; border-radius: 5px; border: 1px solid #ddd; padding: 8px;">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small">Status</label>
+                    <select name="status" class="form-select form-select-sm" required>
                         <option value="Lunas">Lunas</option>
                         <option value="Belum Lunas">Belum Lunas</option>
                     </select>
                 </div>
             </div>
 
-            <div class="modal-footer" style="margin-top: 30px;">
-                <button type="submit" name="simpan" class="btn-simpan" style="background-color: #b2dfb2; color: #2d5a2d; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
-                    SIMPAN
-                </button>
-                <a href="keuangan.php" class="btn-batal" style="background-color: #d1d1d1; color: #333; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; font-size: 14px;">
-                    BATAL
-                </a>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <a href="keuangan.php" class="btn btn-sm btn-secondary btn-modern px-4 py-2">BATAL</a>
+                <button type="submit" class="btn btn-sm btn-success btn-modern px-4 py-2">SIMPAN</button>
             </div>
         </form>
     </div>
-</div>
+
+</body>
+</html>

@@ -242,8 +242,8 @@ include "config/koneksi.php";
                         <div class="carousel-item">
                             <img src="assets/img/event-tari-2.jpg" class="d-block w-100" alt="Event Tari 2" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Latihan Rutin &amp; Pembinaan Gerak</h5>
-                                <p class="mb-0 small">Sesi latihan bersama instruktur berpengalaman.</p>
+                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Kompetisi Tari</h5>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tar.</p>
                             </div>
                         </div>
 
@@ -251,7 +251,7 @@ include "config/koneksi.php";
                             <img src="assets/img/event-tari-3.jpg" class="d-block w-100" alt="Event Tari 3" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
                                 <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Kompetisi Tari</h5>
-                                <p class="mb-0 small">Perwakilan Sanggar Lentera dalam ajang kompetisi tari.</p>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
                             </div>
                         </div>
 

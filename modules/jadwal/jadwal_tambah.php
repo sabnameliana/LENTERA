@@ -149,7 +149,7 @@ $role = $_SESSION['role'] ?? 'admin';
 
             var xhr = new XMLHttpRequest();
             xhr.open("GET", "get_tingkat.php?id_kelas=" + encodeURIComponent(id_kelas), true);
-            xhr.onreadystatechange = function () {
+            xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4 && xhr.status === 200) {
                     var hasil = xhr.responseText.trim();
                     tingkatInput.value = hasil !== "" ? hasil : "Tingkat tidak ditemukan";

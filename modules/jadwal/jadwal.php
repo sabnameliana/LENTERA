@@ -3,7 +3,7 @@ session_start();
 require_once "../../config/koneksi.php";
 require_once "../../config/fungsi.php";
 
-/** @var mysqli $conn */
+/** @var mysqli $conn */ 
 
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
 $base_url = $protocol . $_SERVER['HTTP_HOST'] . str_replace('/modules/jadwal', '', rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\')) . '/';
@@ -12,6 +12,9 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
     header("Location: ../../login.php?pesan=belum_login");
     exit();
 }
+
+$role = $_SESSION['role'] ?? 'admin';
+$dashboard_link = ($role == 'guru') ? "../../index_guru.php" : "$base_url/dashboard_admin.php";
 
 $filter_hari = "";
 $where = "";
@@ -131,42 +134,44 @@ if (isset($_GET['hari']) && trim($_GET['hari']) != "") {
         <aside class="sidebar d-none d-lg-flex flex-column p-3 flex-shrink-0">
             <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
                 <img src="../../assets/img/tari_logo.png" alt="Logo" width="36" height="36" style="object-fit: contain;">
-                <span class="fw-bold fs-6">Sanggar Tari</span>
+                <span class="fw-bold fs-6"><?php echo ($role == 'guru') ? 'Lentera Guru' : 'Sanggar Tari'; ?></span>
             </div>
 
             <nav class="nav flex-column gap-1">
-                <a href="<?php echo $base_url; ?>dashboard_admin.php" class="nav-link">
+                <a href="<?php echo $dashboard_link; ?>" class="nav-link">
                     <i class="fa-solid fa-house fa-fw"></i> Dashboard
                 </a>
 
-                <div class="nav-link text-muted" style="cursor: default;">
-                    <i class="fa-solid fa-database fa-fw"></i> Master Data
-                    <i class="fa-solid fa-chevron-down ms-auto" style="font-size: 0.7rem;"></i>
-                </div>
+                <?php if ($role == 'admin') : ?>
+                    <div class="nav-link text-muted" style="cursor: default;">
+                        <i class="fa-solid fa-database fa-fw"></i> Master Data
+                        <i class="fa-solid fa-chevron-down ms-auto" style="font-size: 0.7rem;"></i>
+                    </div>
 
-                <a href="<?php echo $base_url; ?>modules/siswa/siswa.php" class="nav-link sub">
-                    <i class="fa-solid fa-user-group fa-fw"></i> Siswa
-                </a>
+                    <a href="<?php echo $base_url; ?>modules/siswa/siswa.php" class="nav-link sub">
+                        <i class="fa-solid fa-user-group fa-fw"></i> Siswa
+                    </a>
 
-                <a href="<?php echo $base_url; ?>modules/jadwal/jadwal.php" class="nav-link sub active">
-                    <i class="fa-solid fa-calendar-days fa-fw"></i> Jadwal
-                </a>
+                    <a href="<?php echo $base_url; ?>modules/jadwal/jadwal.php" class="nav-link sub active">
+                        <i class="fa-solid fa-calendar-days fa-fw"></i> Jadwal
+                    </a>
 
-                <a href="<?php echo $base_url; ?>modules/inventaris/inventaris.php" class="nav-link">
-                    <i class="fa-solid fa-box fa-fw"></i> Inventaris
-                </a>
+                    <a href="<?php echo $base_url; ?>modules/inventaris/inventaris.php" class="nav-link">
+                        <i class="fa-solid fa-box fa-fw"></i> Inventaris
+                    </a>
 
-                <a href="<?php echo $base_url; ?>modules/sewa/sewa.php" class="nav-link">
-                    <i class="fa-solid fa-cart-shopping fa-fw"></i> Sewa
-                </a>
+                    <a href="<?php echo $base_url; ?>modules/sewa/sewa.php" class="nav-link">
+                        <i class="fa-solid fa-cart-shopping fa-fw"></i> Sewa
+                    </a>
 
-                <a href="<?php echo $base_url; ?>modules/keuangan/keuangan.php" class="nav-link">
-                    <i class="fa-solid fa-money-bill fa-fw"></i> Keuangan
-                </a>
+                    <a href="<?php echo $base_url; ?>modules/keuangan/keuangan.php" class="nav-link">
+                        <i class="fa-solid fa-money-bill fa-fw"></i> Keuangan
+                    </a>
 
-                <a href="<?php echo $base_url; ?>modules/laporan/laporan.php" class="nav-link">
-                    <i class="fa-solid fa-file-lines fa-fw"></i> Laporan
-                </a>
+                    <a href="<?php echo $base_url; ?>modules/laporan/laporan.php" class="nav-link">
+                        <i class="fa-solid fa-file-lines fa-fw"></i> Laporan
+                    </a>
+                <?php endif; ?>
             </nav>
 
             <div class="mt-auto pt-3 border-top">
@@ -176,54 +181,10 @@ if (isset($_GET['hari']) && trim($_GET['hari']) != "") {
             </div>
         </aside>
 
-        <!-- Sidebar Mobile -->
-        <div class="offcanvas offcanvas-start" tabindex="-1" id="menuMobile" style="width: 244px;">
-            <div class="offcanvas-header border-bottom">
-                <span class="fw-bold">Sanggar Tari</span>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-            </div>
-            <div class="offcanvas-body d-flex flex-column p-3 sidebar border-0">
-                <nav class="nav flex-column gap-1">
-                    <a href="<?php echo $base_url; ?>dashboard_admin.php" class="nav-link">
-                        <i class="fa-solid fa-house fa-fw"></i> Dashboard
-                    </a>
-                    <div class="nav-link text-muted">
-                        <i class="fa-solid fa-database fa-fw"></i> Master Data
-                    </div>
-                    <a href="<?php echo $base_url; ?>modules/siswa/siswa.php" class="nav-link sub">
-                        <i class="fa-solid fa-user-group fa-fw"></i> Siswa
-                    </a>
-                    <a href="<?php echo $base_url; ?>modules/jadwal/jadwal.php" class="nav-link sub active">
-                        <i class="fa-solid fa-calendar-days fa-fw"></i> Jadwal
-                    </a>
-                    <a href="<?php echo $base_url; ?>modules/inventaris/inventaris.php" class="nav-link">
-                        <i class="fa-solid fa-box fa-fw"></i> Inventaris
-                    </a>
-                    <a href="<?php echo $base_url; ?>modules/sewa/sewa.php" class="nav-link">
-                        <i class="fa-solid fa-cart-shopping fa-fw"></i> Sewa
-                    </a>
-                    <a href="<?php echo $base_url; ?>modules/keuangan/keuangan.php" class="nav-link">
-                        <i class="fa-solid fa-money-bill fa-fw"></i> Keuangan
-                    </a>
-                    <a href="<?php echo $base_url; ?>modules/laporan/laporan.php" class="nav-link">
-                        <i class="fa-solid fa-file-lines fa-fw"></i> Laporan
-                    </a>
-                </nav>
-                <div class="mt-auto pt-3 border-top">
-                    <a href="<?php echo $base_url; ?>index.php" class="nav-link text-secondary">
-                        <i class="fa-solid fa-globe fa-fw"></i> Lihat Web Publik
-                    </a>
-                </div>
-            </div>
-        </div>
-
         <!-- Konten Utama -->
         <main class="flex-grow-1 p-3 p-md-4">
             <div class="box py-2 px-3 mb-4 d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm btn-light border btn-modern d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuMobile">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
                     <span>Halo, <strong><?php echo htmlspecialchars($_SESSION['nama_admin'] ?? $_SESSION['username'] ?? 'User'); ?> !</strong></span>
                 </div>
                 <a href="../../logout.php" class="btn btn-sm btn-outline-danger btn-modern" onclick="return confirm('Yakin ingin logout?')">
@@ -275,9 +236,7 @@ if (isset($_GET['hari']) && trim($_GET['hari']) != "") {
                                 <th>Jam</th>
                                 <th>Kelas</th>
                                 <th>Nama Pelatih</th>
-                                <?php if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') : ?>
-                                    <th class="text-center">Aksi</th>
-                                <?php endif; ?>
+                                <th class="text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -301,22 +260,19 @@ if (isset($_GET['hari']) && trim($_GET['hari']) != "") {
                                         <td><?php echo date('H.i', strtotime($row['jam'])); ?> - Selesai</td>
                                         <td><?php echo htmlspecialchars($row['nama_kelas'] . " - " . $row['tingkat']); ?></td>
                                         <td><?php echo htmlspecialchars($row['nama_pelatih']); ?></td>
-                                        <?php if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') : ?>
-                                            <td class="text-center text-nowrap">
-                                                <a href="jadwal_edit.php?id=<?php echo (int) $row['id_jadwal']; ?>" class="btn btn-sm btn-warning text-dark btn-modern me-1" title="Edit">
-                                                    <i class="fa-regular fa-pen-to-square"></i>
-                                                </a>
-                                                <a href="jadwal_aksi.php?aksi=hapus&id=<?php echo (int) $row['id_jadwal']; ?>" class="btn btn-sm btn-danger btn-modern" title="Hapus" onclick="return confirm('Yakin hapus jadwal ini?')">
-                                                    <i class="fa-regular fa-trash-can"></i>
-                                                </a>
-                                            </td>
-                                        <?php endif; ?>
+                                        <td class="text-center text-nowrap">
+                                            <a href="jadwal_edit.php?id=<?php echo (int) $row['id_jadwal']; ?>" class="btn btn-sm btn-warning text-dark btn-modern me-1" title="Edit">
+                                                <i class="fa-regular fa-pen-to-square"></i>
+                                            </a>
+                                            <a href="jadwal_aksi.php?aksi=hapus&id=<?php echo (int) $row['id_jadwal']; ?>" class="btn btn-sm btn-danger btn-modern" title="Hapus" onclick="return confirm('Yakin hapus jadwal ini?')">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </a>
+                                        </td>
                                     </tr>
                             <?php
                                 }
                             } else {
-                                $colspan = (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') ? 6 : 5;
-                                echo "<tr><td colspan='$colspan' class='text-center text-muted py-4'>Belum ada jadwal latihan.</td></tr>";
+                                echo "<tr><td colspan='6' class='text-center text-muted py-4'>Belum ada jadwal latihan.</td></tr>";
                             }
                             ?>
                         </tbody>

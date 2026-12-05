@@ -8,6 +8,7 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
 }
 
 $role = $_SESSION['role'] ?? 'admin';
+$tujuan_redirect = ($role == 'guru') ? "../../index_guru.php" : "jadwal.php";
 
 // SIMPAN JADWAL BARU
 if (isset($_POST['aksi']) && $_POST['aksi'] == 'simpan') {
@@ -33,14 +34,23 @@ if (isset($_POST['aksi']) && $_POST['aksi'] == 'simpan') {
         $id_pelatih = (int) $_POST['id_pelatih'];
     }
 
+    // VALIDASI: Cek apakah sudah ada jadwal dengan hari, jam, dan kelas yang persis sama
+    $cek_duplikat = mysqli_query($conn, "SELECT * FROM t_jadwal WHERE hari = '$hari' AND jam = '$jam' AND id_kelas = $id_kelas");
+    if (mysqli_num_rows($cek_duplikat) > 0) {
+        echo "<script>
+                alert('Gagal: Jadwal dengan hari, jam, dan kelas tersebut sudah ada!');
+                window.history.back();
+              </script>";
+        exit();
+    }
+
     $query = "INSERT INTO t_jadwal (id_kelas, id_pelatih, hari, jam)
               VALUES ($id_kelas, $id_pelatih, '$hari', '$jam')";
 
     if (mysqli_query($conn, $query)) {
-        $tujuan = ($role == 'guru') ? "../../index_guru.php" : "jadwal.php";
         echo "<script>
                 alert('Jadwal Latihan Baru Berhasil Ditambahkan!');
-                window.location='$tujuan';
+                window.location='$tujuan_redirect';
               </script>";
         exit();
     } else {
@@ -57,6 +67,16 @@ if (isset($_POST['aksi']) && $_POST['aksi'] == 'update') {
     $id_kelas   = (int) $_POST['id_kelas'];
     $id_pelatih = (int) $_POST['id_pelatih'];
 
+    // VALIDASI: Cek duplikat saat update (kecuali untuk ID jadwal itu sendiri)
+    $cek_duplikat = mysqli_query($conn, "SELECT * FROM t_jadwal WHERE hari = '$hari' AND jam = '$jam' AND id_kelas = $id_kelas AND id_jadwal != $id_jadwal");
+    if (mysqli_num_rows($cek_duplikat) > 0) {
+        echo "<script>
+                alert('Gagal: Jadwal lain dengan hari, jam, dan kelas yang sama sudah terdaftar!');
+                window.history.back();
+              </script>";
+        exit();
+    }
+
     $query = "UPDATE t_jadwal SET
                 id_kelas   = $id_kelas,
                 id_pelatih = $id_pelatih,
@@ -65,10 +85,9 @@ if (isset($_POST['aksi']) && $_POST['aksi'] == 'update') {
               WHERE id_jadwal = $id_jadwal";
 
     if (mysqli_query($conn, $query)) {
-        $tujuan = ($role == 'guru') ? "../../dashboard_guru.php" : "jadwal.php";
         echo "<script>
                 alert('Jadwal Latihan Berhasil Diperbarui!');
-                window.location='$tujuan';
+                window.location='$tujuan_redirect';
               </script>";
         exit();
     } else {
@@ -85,16 +104,16 @@ if (isset($_GET['aksi']) && $_GET['aksi'] == 'hapus' && isset($_GET['id'])) {
     if (mysqli_query($conn, $query)) {
         echo "<script>
                 alert('Jadwal Latihan Berhasil Dihapus!');
-                window.location='jadwal.php';
+                window.location='$tujuan_redirect';
               </script>";
     } else {
         echo "<script>
                 alert('Gagal Menghapus: Data ini masih terhubung dengan tabel lain!');
-                window.location='jadwal.php';
+                window.location='$tujuan_redirect';
               </script>";
     }
     exit();
 }
 
-header("Location: jadwal.php");
+header("Location: $tujuan_redirect");
 exit();

@@ -7,7 +7,6 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "login") {
     exit();
 }
 
-// 1. SIMPAN TRANSAKSI SEWA BARU
 if (isset($_POST['aksi']) && $_POST['aksi'] == 'simpan') {
     $nama_penyewa = mysqli_real_escape_string($conn, trim($_POST['nama_penyewa']));
     $tgl_sewa     = mysqli_real_escape_string($conn, $_POST['tgl_sewa']);
