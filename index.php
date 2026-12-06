@@ -232,23 +232,15 @@ include "config/koneksi.php";
 
                     <div class="carousel-inner">
                         <div class="carousel-item active">
-                            <img src="assets/img/event-tari-1.jpg" class="d-block w-100" alt="Event Tari 1" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <img src="assets/img/event-tari-1.jpeg" class="d-block w-100" alt="Event Tari 1" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Pentas Seni Tahunan Sanggar Lentera</h5>
+                                <h5 class="fw-semibold fs-6 mb-1">Pentas Seni Sanggar</h5>
                                 <p class="mb-0 small">Penampilan utama siswa di panggung pertunjukan.</p>
                             </div>
                         </div>
 
                         <div class="carousel-item">
-                            <img src="assets/img/event-tari-2.jpg" class="d-block w-100" alt="Event Tari 2" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
-                            <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Kompetisi Tari</h5>
-                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tar.</p>
-                            </div>
-                        </div>
-
-                        <div class="carousel-item">
-                            <img src="assets/img/event-tari-3.jpg" class="d-block w-100" alt="Event Tari 3" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <img src="assets/img/event-tari-2.jpeg" class="d-block w-100" alt="Event Tari 2" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
                                 <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Kompetisi Tari</h5>
                                 <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
@@ -256,34 +248,42 @@ include "config/koneksi.php";
                         </div>
 
                         <div class="carousel-item">
-                            <img src="assets/img/event-tari-4.jpg" class="d-block w-100" alt="Event Tari 4" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <img src="assets/img/event-tari-3.jpeg" class="d-block w-100" alt="Event Tari 3" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Parade Kostum &amp; Budaya</h5>
-                                <p class="mb-0 small">Koleksi busana tari sanggar dalam acara budaya.</p>
+                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Kompetisi Tari</h5>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
                             </div>
                         </div>
 
                         <div class="carousel-item">
-                            <img src="assets/img/event-tari-5.jpg" class="d-block w-100" alt="Event Tari 5" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <img src="assets/img/event-tari-4.jpeg" class="d-block w-100" alt="Event Tari 4" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Workshop Koreografi &amp; Ekspresi</h5>
-                                <p class="mb-0 small">Mengasah kepercayaan diri dan penghayatan gerak siswa.</p>
+                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Kompetisi Tari</h5>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
                             </div>
                         </div>
 
                         <div class="carousel-item">
-                            <img src="assets/img/event-tari-6.jpg" class="d-block w-100" alt="Event Tari 6" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <img src="assets/img/event-tari-5.jpeg" class="d-block w-100" alt="Event Tari 5" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Kolaborasi Pertunjukan Seni</h5>
-                                <p class="mb-0 small">Kebersamaan antar kelas tari dalam satu panggung.</p>
+                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Komperisi Tari</h5>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
                             </div>
                         </div>
 
                         <div class="carousel-item">
-                            <img src="assets/img/event-tari-7.jpg" class="d-block w-100" alt="Event Tari 7" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <img src="assets/img/event-tari-6.jpeg" class="d-block w-100" alt="Event Tari 6" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
                             <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
-                                <h5 class="fw-semibold fs-6 mb-1">Momen Wisuda &amp; Kenaikan Tingkat</h5>
-                                <p class="mb-0 small">Apresiasi pencapaian siswa bersama pelatih dan orang tua.</p>
+                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Komperisi Tari</h5>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
+                            </div>
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="assets/img/event-tari-7.jpeg" class="d-block w-100" alt="Event Tari 7" style="aspect-ratio: 3 / 4; object-fit: cover; object-position: top center;">
+                            <div class="carousel-caption rounded-3 px-3 py-2" style="background: rgba(44, 30, 17, 0.72);">
+                                <h5 class="fw-semibold fs-6 mb-1">Festival &amp; Komperisi Tari</h5>
+                                <p class="mb-0 small">Perwakilan Sanggar dalam ajang kompetisi tari.</p>
                             </div>
                         </div>
                     </div>
